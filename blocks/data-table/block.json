@@ -1,0 +1,15 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "ops404/data-table",
+	"title": "Data Table",
+	"category": "widgets",
+	"icon": "editor-table",
+	"description": "Embed a 404ops data table.",
+	"textdomain": "404ops-data-tables",
+	"attributes": {
+		"tableId": { "type": "number", "default": 0 }
+	},
+	"supports": { "html": false, "align": [ "wide", "full" ] },
+	"editorScript": "ops404-data-table-editor"
+}

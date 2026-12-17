@@ -1,0 +1,98 @@
+{
+	"format": "404ops-data-tables.template",
+	"format_version": 1,
+	"generator": "404ops Data Tables",
+	"template": {
+		"name": "Team directory",
+		"columns": [
+			{
+				"label": "Name",
+				"type": "text",
+				"currency": "USD",
+				"visible": true,
+				"sortable": true,
+				"filterable": true,
+				"filter": "auto",
+				"priority": 1,
+				"width": ""
+			},
+			{
+				"label": "Role",
+				"type": "text",
+				"currency": "USD",
+				"visible": true,
+				"sortable": true,
+				"filterable": true,
+				"filter": "auto",
+				"priority": 1,
+				"width": ""
+			},
+			{
+				"label": "Team",
+				"type": "text",
+				"currency": "USD",
+				"visible": true,
+				"sortable": true,
+				"filterable": true,
+				"filter": "select",
+				"priority": 2,
+				"width": ""
+			},
+			{
+				"label": "Location",
+				"type": "text",
+				"currency": "USD",
+				"visible": true,
+				"sortable": true,
+				"filterable": true,
+				"filter": "select",
+				"priority": 3,
+				"width": ""
+			},
+			{
+				"label": "Email",
+				"type": "email",
+				"currency": "USD",
+				"visible": true,
+				"sortable": false,
+				"filterable": true,
+				"filter": "auto",
+				"priority": 2,
+				"width": ""
+			},
+			{
+				"label": "Phone",
+				"type": "text",
+				"currency": "USD",
+				"visible": true,
+				"sortable": false,
+				"filterable": false,
+				"filter": "auto",
+				"priority": 3,
+				"width": ""
+			}
+		],
+		"settings": {
+			"preset": "clean",
+			"accent": "",
+			"page_size": 50,
+			"responsive": "priority",
+			"global_search": true,
+			"fuzzy_search": true,
+			"filter_builder": false,
+			"exports": {
+				"csv": true,
+				"copy": true,
+				"print": false
+			},
+			"footer": {
+				"label": "",
+				"sums": false
+			},
+			"subheader": [],
+			"column_groups": [],
+			"merge_rows": null,
+			"group_by": null
+		}
+	}
+}

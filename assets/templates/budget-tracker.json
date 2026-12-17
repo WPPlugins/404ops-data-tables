@@ -1,0 +1,99 @@
+{
+	"format": "404ops-data-tables.template",
+	"format_version": 1,
+	"generator": "404ops Data Tables",
+	"template": {
+		"name": "Budget tracker",
+		"columns": [
+			{
+				"label": "Category",
+				"type": "text",
+				"currency": "USD",
+				"visible": true,
+				"sortable": true,
+				"filterable": true,
+				"filter": "auto",
+				"priority": 1,
+				"width": ""
+			},
+			{
+				"label": "Budget",
+				"type": "currency",
+				"currency": "USD",
+				"visible": true,
+				"sortable": true,
+				"filterable": true,
+				"filter": "range",
+				"priority": 2,
+				"width": "",
+				"format": {
+					"decimals": "2",
+					"thousands": "comma",
+					"align": "right"
+				}
+			},
+			{
+				"label": "Actual",
+				"type": "currency",
+				"currency": "USD",
+				"visible": true,
+				"sortable": true,
+				"filterable": true,
+				"filter": "range",
+				"priority": 1,
+				"width": "",
+				"format": {
+					"decimals": "2",
+					"thousands": "comma",
+					"align": "right"
+				}
+			},
+			{
+				"label": "Remaining",
+				"type": "currency",
+				"currency": "USD",
+				"visible": true,
+				"sortable": true,
+				"filterable": true,
+				"filter": "range",
+				"priority": 1,
+				"width": "",
+				"format": {
+					"decimals": "2",
+					"thousands": "comma",
+					"align": "right"
+				},
+				"rules": [
+					{
+						"operator": "less_than",
+						"value": "0",
+						"style": "bad",
+						"bold": false
+					}
+				]
+			}
+		],
+		"settings": {
+			"preset": "compact",
+			"accent": "",
+			"page_size": 0,
+			"responsive": "priority",
+			"global_search": true,
+			"fuzzy_search": false,
+			"filter_builder": false,
+			"exports": {
+				"csv": true,
+				"copy": true,
+				"print": true
+			},
+			"footer": {
+				"label": "Total",
+				"sums": true
+			},
+			"subheader": [],
+			"column_groups": [],
+			"merge_rows": null,
+			"group_by": null
+		}
+	}
+}

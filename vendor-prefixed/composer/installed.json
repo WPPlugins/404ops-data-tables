@@ -1,0 +1,75 @@
+{
+    "packages": [
+        {
+            "name": "404ops/ui-kit",
+            "version": "v0.6.1",
+            "version_normalized": "0.6.1.0",
+            "source": {
+                "type": "git",
+                "url": "ssh://git@gitlab.404ops.com:2222/wp-plugins/ui-kit.git",
+                "reference": "af416eaf56e218ae7fc9e519acac45b2d639d508"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://gitlab.404ops.com/api/v4/projects/wp-plugins%2Fui-kit/repository/archive.zip?sha=af416eaf56e218ae7fc9e519acac45b2d639d508",
+                "reference": "af416eaf56e218ae7fc9e519acac45b2d639d508",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.0"
+            },
+            "require-dev": {
+                "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+                "php-stubs/wordpress-stubs": "^6.5",
+                "phpcompatibility/phpcompatibility-wp": "^2.1",
+                "phpstan/extension-installer": "^1.3",
+                "phpstan/phpstan": "2.2.8",
+                "phpunit/phpunit": "^9.6",
+                "squizlabs/php_codesniffer": "^3.9",
+                "szepeviktor/phpstan-wordpress": "2.0.3",
+                "wp-coding-standards/wpcs": "^3.1"
+            },
+            "time": "2026-10-06T16:07:35+00:00",
+            "type": "library",
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "Ops404\\DataTables\\Vendor\\Ops404\\Ui\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Ops404\\Ui\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "lint": [
+                    "phpcs"
+                ],
+                "lint:fix": [
+                    "phpcbf"
+                ],
+                "stan": [
+                    "phpstan analyse --memory-limit=512M"
+                ],
+                "test": [
+                    "phpunit"
+                ],
+                "test:unit": [
+                    "phpunit --testsuite unit"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "404ops admin UI design language: tokens + components for WordPress plugins",
+            "support": {
+                "source": "https://gitlab.404ops.com/wp-plugins/ui-kit/-/tree/v0.6.1",
+                "issues": "https://gitlab.404ops.com/wp-plugins/ui-kit/-/issues"
+            },
+            "install-path": "../404ops/ui-kit"
+        }
+    ],
+    "dev": false,
+    "dev-package-names": []
+}

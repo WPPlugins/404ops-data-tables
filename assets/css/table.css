@@ -1,0 +1,929 @@
+/* 404ops Data Tables — front-end styles. All local, no remote font. */
+
+.o4dt-wrap {
+	--o4dt-accent: #2563eb;
+	--o4dt-border: #e2e8f0;
+	--o4dt-stripe: #f8fafc;
+	--o4dt-text: inherit;
+	--o4dt-pad: 0.6rem 0.75rem;
+	font: inherit;
+	color: var( --o4dt-text );
+}
+
+.o4dt-table {
+	width: 100%;
+	border-collapse: collapse;
+	font: inherit;
+}
+
+.o4dt-table th,
+.o4dt-table td {
+	padding: var( --o4dt-pad );
+	text-align: left;
+	vertical-align: top;
+}
+
+/* Per-column alignment (dt#17): the classes Renderer emits ONLY for a
+   column whose admin picked an explicit alignment (Table\CellFormat's
+   whitelist -- these three names are the complete set). Unformatted
+   columns never carry one, so the base left alignment above is what a
+   settings-off table keeps. The header carries the same class as its
+   cells, so a column's heading reads with its values. */
+.o4dt-table th.o4dt-align-left,
+.o4dt-table td.o4dt-align-left { text-align: left; }
+.o4dt-table th.o4dt-align-center,
+.o4dt-table td.o4dt-align-center { text-align: center; }
+.o4dt-table th.o4dt-align-right,
+.o4dt-table td.o4dt-align-right { text-align: right; }
+
+/* Conditional formatting presets (P01): the four named styles the rule
+   editor offers, plus its bold flag -- Table\CellRule's closed map names
+   these five classes and nothing else, so no submission can invent one.
+   The background is painted on the TD, which by nature covers the preset
+   stripes' TR-level background, so a matched cell reads as painted on
+   every preset without an !important war. A table whose admin defined no
+   rules emits none of these classes: the settings-off table keeps the
+   exact pre-feature markup, this block adds only dead selectors. */
+.o4dt-table td.o4dt-cf-good      { background: #ecfdf5; color: #065f46; }
+.o4dt-table td.o4dt-cf-warn      { background: #fffbeb; color: #92400e; }
+.o4dt-table td.o4dt-cf-bad       { background: #fef2f2; color: #991b1b; }
+.o4dt-table td.o4dt-cf-highlight { background: #fef9c3; color: #713f12; }
+.o4dt-table td.o4dt-cf-bold      { font-weight: 600; }
+
+/* Rating cells (dt#17 / P01): a number column's display-only star rating
+   (Table\RatingStars). The star spans are empty and aria-hidden; the
+   glyphs are generated content here -- no image, no icon font -- with an
+   empty CSS alt text where supported, and the role="img" wrapper's
+   aria-label is what assistive tech reads. Filled (U+2605) and outline
+   (U+2606) stars differ by SHAPE, so forced-colours mode, which repaints
+   them in one system colour, still reads correctly; a half star is a
+   filled glyph clipped to half its box over an outline one. The colour is
+   a custom property for themes (amber-700 by default: 3:1+ on white). */
+.o4dt-rating {
+	display: inline-flex;
+	position: relative;
+	white-space: nowrap;
+	line-height: 1;
+	color: var( --o4dt-rating-color, #b45309 );
+}
+
+.o4dt-rating .o4dt-star {
+	position: relative;
+	display: inline-block;
+	width: 1.1em;
+	text-align: center;
+}
+
+.o4dt-rating .o4dt-star-empty::before,
+.o4dt-rating .o4dt-star-half::before {
+	content: "\2606";
+	content: "\2606" / "";
+}
+
+.o4dt-rating .o4dt-star-full::before,
+.o4dt-rating .o4dt-star-half::after {
+	content: "\2605";
+	content: "\2605" / "";
+}
+
+.o4dt-rating .o4dt-star-half::after {
+	position: absolute;
+	inset: 0;
+	clip-path: inset( 0 50% 0 0 );
+}
+
+.o4dt-rating .o4dt-star-half:dir( rtl )::after {
+	clip-path: inset( 0 0 0 50% );
+}
+
+/* The cell's display string, kept as the cell's text (search, copy and the
+   sort fallback read it) but not shown beside the stars. */
+.o4dt-rating .o4dt-rating-value {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset( 50% );
+	white-space: nowrap;
+}
+
+@media ( forced-colors: active ) {
+	.o4dt-rating {
+		color: CanvasText;
+	}
+}
+
+.o4dt-table thead th {
+	border-bottom: 2px solid var( --o4dt-accent );
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.o4dt-sort {
+	all: unset;
+	cursor: pointer;
+	display: inline-flex;
+	gap: 0.35em;
+	align-items: center;
+}
+
+.o4dt-sort:focus-visible {
+	outline: 2px solid var( --o4dt-accent );
+	outline-offset: 2px;
+}
+
+.o4dt-table th[aria-sort="ascending"] .o4dt-sort::after { content: "\2191"; }
+.o4dt-table th[aria-sort="descending"] .o4dt-sort::after { content: "\2193"; }
+.o4dt-table th[data-sortable] .o4dt-sort::after { opacity: 0.35; content: "\2195"; }
+
+/* --- fixed header / pinned columns (dt#21 / P10) ------------------------
+   The ONE real thead is made sticky inside the scroll box table.js builds
+   around the table -- nothing is cloned, so there is one header and one set
+   of sort buttons for assistive tech, and the browser keeps columns aligned.
+   Sticking is relative to the box, which is why the box carries the
+   max-height: min() with 80vh keeps it inside a short viewport and at 200%
+   zoom. Offsets are measured by table.js into custom properties:
+   --o4dt-head-top (per header row), --o4dt-fix-left-N (per pinned column),
+   --o4dt-page-bg (an opaque fill for pinned cells). Child combinators
+   throughout: a linked child table inside a detail drawer has its own thead
+   and must not inherit the parent's pinning. Declared BEFORE the presets so
+   the contrast preset's header colour wins at equal specificity, and the
+   pinned-cell fill is :where()-flat so conditional-formatting colours win. */
+
+.o4dt-wrap[data-fixed-header] .o4dt-scroller,
+.o4dt-wrap[data-fixed-cols] .o4dt-scroller,
+.o4dt-wrap[data-fixed-end] .o4dt-scroller {
+	overflow: auto;
+	position: relative;
+	-webkit-overflow-scrolling: touch;
+	scroll-padding-top: var( --o4dt-head-h, 0px );
+	/* Logical sides (dt#29): the start pins sit on the right in an RTL page. */
+	scroll-padding-inline-start: var( --o4dt-fix-w, 0px );
+	scroll-padding-inline-end: var( --o4dt-fix-end-w, 0px );
+}
+
+.o4dt-wrap[data-fixed-header][data-fixed-foot] .o4dt-scroller {
+	scroll-padding-bottom: var( --o4dt-foot-h, 0px );
+}
+
+.o4dt-wrap[data-fixed-header] .o4dt-scroller {
+	max-height: min( var( --o4dt-max-h, 480px ), 80vh );
+}
+
+.o4dt-scroller:focus-visible {
+	outline: 2px solid var( --o4dt-accent );
+	outline-offset: 2px;
+}
+
+.o4dt-wrap[data-fixed-header] .o4dt-scroller > .o4dt-table > thead > tr > th {
+	position: sticky;
+	top: var( --o4dt-head-top, 0px );
+	z-index: 3;
+	background-color: var( --o4dt-page-bg, #fff );
+	/* border-collapse tables do not carry borders on sticky cells: paint the rule as a shadow */
+	box-shadow: inset 0 -2px 0 var( --o4dt-accent );
+}
+
+.o4dt-wrap[data-fixed-cols] .o4dt-scroller > .o4dt-table > thead > tr > th[data-fix] {
+	position: sticky;
+	z-index: 4;
+	background-color: var( --o4dt-page-bg, #fff );
+}
+
+.o4dt-wrap[data-fixed-header][data-fixed-cols] .o4dt-scroller > .o4dt-table > thead > tr > th[data-fix] {
+	z-index: 5;
+}
+
+.o4dt-wrap[data-fixed-cols] .o4dt-scroller > .o4dt-table > tbody > tr > td[data-fix] {
+	position: sticky;
+	z-index: 2;
+}
+
+:where( .o4dt-wrap[data-fixed-cols] .o4dt-scroller > .o4dt-table > tbody > tr > td[data-fix] ) {
+	background-color: var( --o4dt-page-bg, #fff );
+}
+
+.o4dt-wrap[data-fixed-cols] .o4dt-scroller > .o4dt-table [data-fix="1"] { inset-inline-start: 0; }
+.o4dt-wrap[data-fixed-cols] .o4dt-scroller > .o4dt-table [data-fix="2"] { inset-inline-start: var( --o4dt-fix-left-2, 0px ); }
+.o4dt-wrap[data-fixed-cols] .o4dt-scroller > .o4dt-table [data-fix="3"] { inset-inline-start: var( --o4dt-fix-left-3, 0px ); }
+
+/* The edge of the pinned block: one divider on the last pinned column. */
+.o4dt-wrap[data-fixed-cols="1"] .o4dt-scroller > .o4dt-table [data-fix="1"],
+.o4dt-wrap[data-fixed-cols="2"] .o4dt-scroller > .o4dt-table [data-fix="2"],
+.o4dt-wrap[data-fixed-cols="3"] .o4dt-scroller > .o4dt-table [data-fix="3"] {
+	border-inline-end: 1px solid var( --o4dt-border );
+}
+
+/* --- end-edge pins, the pinned footer, the page-level header (dt#29) ----
+   End pins mirror the start pins on the other logical edge: N = 1 is the
+   column AT the end edge, --o4dt-fix-end-N the measured widths of the pins
+   between it and the edge. The footer row's cells carry the same pin marks
+   (Renderer::foot()), so its label and sums stay in line with the pinned
+   columns above them. */
+
+.o4dt-wrap[data-fixed-end] .o4dt-scroller > .o4dt-table > thead > tr > th[data-fix-end] {
+	position: sticky;
+	z-index: 4;
+	background-color: var( --o4dt-page-bg, #fff );
+}
+
+.o4dt-wrap[data-fixed-header][data-fixed-end] .o4dt-scroller > .o4dt-table > thead > tr > th[data-fix-end] {
+	z-index: 5;
+}
+
+.o4dt-wrap[data-fixed-end] .o4dt-scroller > .o4dt-table > tbody > tr > td[data-fix-end],
+.o4dt-wrap[data-fixed-end] .o4dt-scroller > .o4dt-table > tfoot > tr > td[data-fix-end],
+.o4dt-wrap[data-fixed-cols] .o4dt-scroller > .o4dt-table > tfoot > tr > td[data-fix] {
+	position: sticky;
+	z-index: 2;
+}
+
+:where( .o4dt-wrap[data-fixed-end] .o4dt-scroller > .o4dt-table > tbody > tr > td[data-fix-end] ),
+:where( .o4dt-wrap[data-fixed-end] .o4dt-scroller > .o4dt-table > tfoot > tr > td[data-fix-end] ),
+:where( .o4dt-wrap[data-fixed-cols] .o4dt-scroller > .o4dt-table > tfoot > tr > td[data-fix] ) {
+	background-color: var( --o4dt-page-bg, #fff );
+}
+
+.o4dt-wrap[data-fixed-end] .o4dt-scroller > .o4dt-table [data-fix-end="1"] { inset-inline-end: 0; }
+.o4dt-wrap[data-fixed-end] .o4dt-scroller > .o4dt-table [data-fix-end="2"] { inset-inline-end: var( --o4dt-fix-end-2, 0px ); }
+.o4dt-wrap[data-fixed-end] .o4dt-scroller > .o4dt-table [data-fix-end="3"] { inset-inline-end: var( --o4dt-fix-end-3, 0px ); }
+
+.o4dt-wrap[data-fixed-end="1"] .o4dt-scroller > .o4dt-table [data-fix-end="1"],
+.o4dt-wrap[data-fixed-end="2"] .o4dt-scroller > .o4dt-table [data-fix-end="2"],
+.o4dt-wrap[data-fixed-end="3"] .o4dt-scroller > .o4dt-table [data-fix-end="3"] {
+	border-inline-start: 1px solid var( --o4dt-border );
+}
+
+.o4dt-wrap[data-preset="striped"][data-fixed-end] .o4dt-scroller > .o4dt-table > tbody > tr:nth-child( odd ) > td[data-fix-end] {
+	background-color: var( --o4dt-stripe );
+}
+
+/* The pinned footer inside the scroll box: it sticks to the box's bottom. */
+.o4dt-wrap[data-fixed-header][data-fixed-foot] .o4dt-scroller > .o4dt-table > tfoot > tr > td {
+	position: sticky;
+	bottom: 0;
+	z-index: 3;
+	background-color: var( --o4dt-page-bg, #fff );
+	box-shadow: inset 0 2px 0 var( --o4dt-border );
+}
+
+.o4dt-wrap[data-fixed-header][data-fixed-foot] .o4dt-scroller > .o4dt-table > tfoot > tr > td[data-fix],
+.o4dt-wrap[data-fixed-header][data-fixed-foot] .o4dt-scroller > .o4dt-table > tfoot > tr > td[data-fix-end] {
+	z-index: 5;
+}
+
+/* The PAGE-level header and footer. Where they stick: below the WordPress
+   toolbar (core's own --wp-admin--admin-bar--height, absent when there is no
+   toolbar) plus the admin's offset (--o4dt-page-offset, set by table.js from
+   data-page-offset) -- or wherever a theme says with --o4dt-sticky-top. On a
+   phone core's toolbar scrolls away (position: absolute below 600px), so it
+   counts for nothing there. The wrapper's scroll-margin-top is that same
+   resolved length: table.js reads it back, and an anchor jump to the table
+   lands below the sticky things. */
+.o4dt-wrap[data-page-header],
+.o4dt-wrap[data-fixed-foot]:not( [data-fixed-header] ) {
+	--o4dt-page-top: var( --o4dt-sticky-top, calc( var( --o4dt-admin-bar, var( --wp-admin--admin-bar--height, 0px ) ) + var( --o4dt-page-offset, 0px ) ) );
+	scroll-margin-top: var( --o4dt-page-top );
+}
+
+@media ( max-width: 600px ) {
+	.o4dt-wrap[data-page-header],
+	.o4dt-wrap[data-fixed-foot]:not( [data-fixed-header] ) {
+		--o4dt-admin-bar: 0px;
+	}
+}
+
+/* No scroll box around the table: plain CSS sticky against the viewport. */
+.o4dt-wrap[data-page-header] > .o4dt-table > thead > tr > th {
+	position: sticky;
+	top: calc( var( --o4dt-page-top, 0px ) + var( --o4dt-head-top, 0px ) );
+	z-index: 3;
+	background-color: var( --o4dt-page-bg, #fff );
+	box-shadow: inset 0 -2px 0 var( --o4dt-accent );
+}
+
+.o4dt-wrap[data-fixed-foot]:not( [data-fixed-header] ) > .o4dt-table > tfoot > tr > td {
+	position: sticky;
+	bottom: 0;
+	z-index: 3;
+	background-color: var( --o4dt-page-bg, #fff );
+	box-shadow: inset 0 2px 0 var( --o4dt-border );
+}
+
+/* A horizontal scroll box around the table (pinned columns, or the scroll
+   responsive mode) is a scrolling ancestor, so CSS sticky would stick to IT,
+   not the page. table.js measures how far the page has scrolled past the
+   table's top (and bottom) and moves the SAME cells by that much -- still
+   the one thead and the one footer row, nothing cloned. */
+.o4dt-wrap[data-page-header] > .o4dt-scroller > .o4dt-table > thead > tr > th {
+	transform: translateY( var( --o4dt-page-shift, 0px ) );
+	z-index: 3;
+	background-color: var( --o4dt-page-bg, #fff );
+	box-shadow: inset 0 -2px 0 var( --o4dt-accent );
+}
+
+.o4dt-wrap[data-fixed-foot]:not( [data-fixed-header] ) > .o4dt-scroller > .o4dt-table > tfoot > tr > td {
+	transform: translateY( var( --o4dt-foot-shift, 0px ) );
+	z-index: 3;
+	background-color: var( --o4dt-page-bg, #fff );
+	box-shadow: inset 0 2px 0 var( --o4dt-border );
+}
+
+.o4dt-wrap[data-page-header] > .o4dt-scroller > .o4dt-table > thead > tr > th:not( [data-fix] ):not( [data-fix-end] ),
+.o4dt-wrap[data-fixed-foot]:not( [data-fixed-header] ) > .o4dt-scroller > .o4dt-table > tfoot > tr > td:not( [data-fix] ):not( [data-fix-end] ) {
+	position: relative;
+}
+
+.o4dt-wrap[data-page-header] > .o4dt-scroller > .o4dt-table > thead > tr > th[data-fix],
+.o4dt-wrap[data-page-header] > .o4dt-scroller > .o4dt-table > thead > tr > th[data-fix-end],
+.o4dt-wrap[data-fixed-foot]:not( [data-fixed-header] ) > .o4dt-scroller > .o4dt-table > tfoot > tr > td[data-fix],
+.o4dt-wrap[data-fixed-foot]:not( [data-fixed-header] ) > .o4dt-scroller > .o4dt-table > tfoot > tr > td[data-fix-end] {
+	z-index: 5;
+}
+
+/* Focus is not obscured (WCAG 2.4.11): a control scrolled into view by
+   focus stops below the page-level header and above the page-level footer. */
+.o4dt-wrap[data-page-header] .o4dt-table > tbody * {
+	scroll-margin-top: calc( var( --o4dt-page-top, 0px ) + var( --o4dt-head-h, 0px ) );
+}
+
+.o4dt-wrap[data-fixed-foot]:not( [data-fixed-header] ) .o4dt-table > tbody * {
+	scroll-margin-bottom: var( --o4dt-foot-h, 0px );
+}
+
+@media print {
+	.o4dt-wrap .o4dt-table > thead > tr > th,
+	.o4dt-wrap .o4dt-table > tfoot > tr > td {
+		transform: none;
+	}
+}
+
+.o4dt-wrap[data-preset="striped"][data-fixed-cols] .o4dt-scroller > .o4dt-table > tbody > tr:nth-child( odd ) > td[data-fix] {
+	background-color: var( --o4dt-stripe );
+}
+
+/* Forced-colours mode paints system colours; the opaque fills must follow. */
+@media ( forced-colors: active ) {
+	.o4dt-wrap[data-fixed-header] .o4dt-scroller > .o4dt-table > thead > tr > th,
+	.o4dt-wrap[data-fixed-cols] .o4dt-scroller > .o4dt-table > thead > tr > th[data-fix],
+	:where( .o4dt-wrap[data-fixed-cols] .o4dt-scroller > .o4dt-table > tbody > tr > td[data-fix] ),
+	.o4dt-wrap[data-fixed-end] .o4dt-scroller > .o4dt-table > thead > tr > th[data-fix-end],
+	:where( .o4dt-wrap[data-fixed-end] .o4dt-scroller > .o4dt-table > tbody > tr > td[data-fix-end] ),
+	.o4dt-wrap[data-fixed-foot] .o4dt-table > tfoot > tr > td,
+	.o4dt-wrap[data-page-header] .o4dt-table > thead > tr > th {
+		background-color: Canvas;
+	}
+}
+
+/* --- presets ------------------------------------------------------------ */
+
+.o4dt-wrap[data-preset="clean"] .o4dt-table tbody tr { border-bottom: 1px solid var( --o4dt-border ); }
+.o4dt-wrap[data-preset="minimal"] .o4dt-table thead th { border-bottom-width: 1px; }
+.o4dt-wrap[data-preset="minimal"] .o4dt-table tbody tr { border: 0; }
+.o4dt-wrap[data-preset="striped"] .o4dt-table tbody tr:nth-child( odd ) { background: var( --o4dt-stripe ); }
+.o4dt-wrap[data-preset="bordered"] .o4dt-table th,
+.o4dt-wrap[data-preset="bordered"] .o4dt-table td { border: 1px solid var( --o4dt-border ); }
+.o4dt-wrap[data-preset="compact"] { --o4dt-pad: 0.3rem 0.45rem; }
+.o4dt-wrap[data-preset="contrast"] .o4dt-table thead th { background: var( --o4dt-accent ); color: #fff; }
+.o4dt-wrap[data-preset="contrast"] .o4dt-table thead th .o4dt-sort { color: #fff; }
+
+/* --- responsive: scroll ------------------------------------------------- */
+
+.o4dt-wrap[data-responsive="scroll"] .o4dt-scroller {
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+/* --- responsive: priority columns --------------------------------------- */
+
+@media ( max-width: 900px ) {
+	.o4dt-wrap[data-responsive="priority"] [data-priority="3"] { display: none; }
+}
+
+/*
+ * THERE IS DELIBERATELY NO RULE FOR [data-priority="2"], and it must not come
+ * back while 2 is the stored default.
+ *
+ * `ColumnDef` shipped `priority = 2` as its default and every importer takes
+ * it, so a table nobody has configured has EVERY column at 2. A rule hiding
+ * priority 2 below 600px therefore hides every column of a default table --
+ * the whole point of the feature inverted. That was invisible while
+ * `data-priority` was emitted on the <th> only (the header row vanished and
+ * the data stayed); the moment cells carried it too, a default table rendered
+ * completely blank on a phone.
+ *
+ * Priority 3 below is the working tier: it is opt-in, so a column only
+ * disappears because someone chose that. `max-width: 900px` already covers
+ * phones, so no coverage is lost by not having a second breakpoint -- what is
+ * lost is a tier whose default value made it unusable.
+ *
+ * Fixing it the other way -- default 1, and hide 2 on phones -- would need a
+ * migration rewriting `columns_json` on every existing table, to change a
+ * value no user ever chose deliberately (the feature never worked, so nobody
+ * could have observed it doing anything). Not worth touching stored data for.
+ */
+
+/* --- responsive: collapse to rows --------------------------------------- */
+
+@media ( max-width: 600px ) {
+	/* A stacked table has no header row and no columns to pin (dt#21 / P10):
+	   the scroll box stops constraining and every pinned cell is a plain block. */
+	.o4dt-wrap[data-responsive="collapse"] .o4dt-scroller { max-height: none; overflow: visible; }
+	.o4dt-wrap[data-responsive="collapse"] .o4dt-scroller > .o4dt-table > tbody > tr > td[data-fix] { position: static; border-inline-end: 0; }
+	.o4dt-wrap[data-responsive="collapse"] .o4dt-scroller > .o4dt-table > tbody > tr > td[data-fix-end] { position: static; border-inline-start: 0; }
+	.o4dt-wrap[data-responsive="collapse"] .o4dt-table > tfoot > tr > td { position: static; transform: none; }
+
+	.o4dt-wrap[data-responsive="collapse"] .o4dt-table thead { display: none; }
+	.o4dt-wrap[data-responsive="collapse"] .o4dt-table,
+	.o4dt-wrap[data-responsive="collapse"] .o4dt-table tbody,
+	.o4dt-wrap[data-responsive="collapse"] .o4dt-table tr,
+	.o4dt-wrap[data-responsive="collapse"] .o4dt-table td { display: block; width: auto; }
+
+	.o4dt-wrap[data-responsive="collapse"] .o4dt-table tr {
+		border: 1px solid var( --o4dt-border );
+		margin-bottom: 0.75rem;
+	}
+
+	/* The header association survives: table.js copies each <th> text into
+	   data-label on the matching <td> before switching mode. */
+	.o4dt-wrap[data-responsive="collapse"] .o4dt-table td::before {
+		content: attr( data-label ) ": ";
+		font-weight: 600;
+		display: inline-block;
+		margin-right: 0.4em;
+	}
+}
+
+/* --- controls ----------------------------------------------------------- */
+
+.o4dt-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+.o4dt-search { flex: 1 1 14rem; }
+/* The visitor rows-per-page chooser (dt#3): a visible label beside its own
+   select, kept on one line; the select inherits the theme's form styles. */
+.o4dt-page-length { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
+.o4dt-pager { display: flex; gap: 0.35rem; align-items: center; margin-top: 0.75rem; }
+.o4dt-pager button[aria-current="true"] { font-weight: 700; text-decoration: underline; }
+
+/* Saved views (dt#19's boundary): the selector bar table.js injects above
+   the table when the server emitted at least one still-valid view. The bar
+   is the whole layout story -- the select inherits the theme's form styles,
+   and a table with no views never renders the bar at all. */
+.o4dt-views { margin-bottom: 0.75rem; }
+.o4dt-views-label { display: inline-flex; align-items: center; gap: 0.4rem; }
+/* Per-user private views (dt#29): the save/delete furniture beside it. */
+.o4dt-views { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; }
+.o4dt-myview-form { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.o4dt-myview-form[hidden], .o4dt-myview-save[hidden], .o4dt-myview-delete[hidden] { display: none; }
+
+.o4dt-group-header td { font-weight: 700; background: var( --o4dt-stripe ); cursor: pointer; }
+.o4dt-detail td { background: var( --o4dt-stripe ); }
+
+/* A cell covered by a merged-column lead to its left (dt#23 / P12). It stays in
+   the row so the client index and sort see the same cells as ever, and is
+   unseen. !important: the collapse mode above turns every td into a block. */
+.o4dt-table td.o4dt-covered { display: none !important; }
+
+/* --- linked child tables (P08) ------------------------------------------
+   The child section renders INSIDE a row's detail drawer (Frontend\
+   ChildTables), so it inherits the drawer's stripe background above. The
+   mini-table is a read-only view of another table: full-width inside its
+   cell, its own borders, and a disclosure toggle table.js adds to the
+   master row's first cell -- the same affordance shape (and styling) the
+   Pro drawer's toggle uses, so the two never read as different products.
+   The empty line is muted text: a statement, not a control. */
+
+.o4dt-child-section { margin-block-start: 0.25rem; }
+
+.o4dt-child-table { width: 100%; border: 1px solid var( --o4dt-border ); }
+.o4dt-child-table thead th { border-bottom: 1px solid var( --o4dt-border ); }
+.o4dt-child-table tbody tr { border-bottom: 1px solid var( --o4dt-border ); }
+.o4dt-child-table tbody tr:last-child { border-bottom: 0; }
+
+.o4dt-child-empty { margin: 0.15rem 0; opacity: 0.75; }
+
+/* Child-row editing inside the detail (dt#8's named deferral). The
+   injected affordances reuse the actions/delete/input styles defined in
+   the editing block below -- .o4dt-edit-actions, .o4dt-row-delete and
+   .o4dt-edit-input all match inside the nested table by construction --
+   so the only NEW chrome is the create affordance's own toolbar. Every
+   rule matches only nodes table.js injects when the CHILD table's own
+   EditSurface config exists; a section without one never renders a
+   single one of them, and the empty line stays a statement, not a
+   control. */
+.o4dt-child-actions { margin: 0.35rem 0 0.1rem; }
+.o4dt-child-add {
+	appearance: none;
+	background: transparent;
+	cursor: pointer;
+	color: var( --o4dt-accent, #1d4ed8 );
+	font: inherit;
+	font-size: 0.875em;
+	padding: 0.15em 0.5em;
+	border: 1px solid currentColor;
+	border-radius: 3px;
+}
+.o4dt-child-add:hover { background: rgba( 0, 0, 0, 0.04 ); }
+.o4dt-child-add:focus-visible { outline: 2px solid var( --o4dt-accent ); outline-offset: 2px; }
+/* The mini-table is dense: the editor input keeps a usable width at the
+   nested table's inherited size. */
+.o4dt-child-table .o4dt-edit-input { min-width: 4ch; }
+
+.o4dt-child-toggle {
+	appearance: none;
+	background: transparent;
+	border: 1px solid currentColor;
+	border-radius: 3px;
+	color: inherit;
+	cursor: pointer;
+	font: inherit;
+	line-height: 1;
+	margin-inline-end: 0.5em;
+	min-width: 1.75em;
+	opacity: 0.7;
+	padding: 0.15em 0.4em;
+}
+
+.o4dt-child-toggle:hover,
+.o4dt-child-toggle:focus-visible { opacity: 1; }
+
+/* --- filters -------------------------------------------------------------
+   One row per table, wrapping (never scrolling) so a narrow screen stacks
+   controls onto new lines instead of overflowing -- same technique
+   .o4dt-controls above already relies on for the search box and export
+   buttons, just applied to a second row. Widths are capped, not fixed, so a
+   long column label never forces a wide control past its own line. */
+
+.o4dt-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+.o4dt-filter-input { max-width: 100%; }
+.o4dt-filter-text .o4dt-filter-input { width: 10rem; }
+.o4dt-filter-select .o4dt-filter-input { max-width: 12rem; }
+.o4dt-filter-range { display: inline-flex; gap: 0.25rem; }
+.o4dt-filter-range .o4dt-filter-input { width: 5.5rem; }
+/* A native date/time control's own "mm/dd/yyyy" / "--:-- --" placeholder and
+   picker icon need more room than a plain number input -- at the shared
+   5.5rem width above, Chromium visibly clips both to "mm/dd/yy" and "--:-- -"
+   (confirmed live against the typed-range-filter fixture when this rule was
+   added). Widened for exactly these two input types; Currency/Number stay at
+   5.5rem, which already fits a short numeric bound comfortably. */
+.o4dt-filter-range input[type="date"],
+.o4dt-filter-range input[type="time"] { width: 9rem; }
+.o4dt-filter-input:focus-visible { outline: 2px solid var( --o4dt-accent ); outline-offset: 2px; }
+
+/* A real <button> standing in for what used to be plain <td> text (see
+   table.js's groupHeader()) -- unset the browser's default button chrome so
+   it still looks like the same header text, then reinstate a focus ring the
+   same way .o4dt-sort does above, since all:unset also removes the native
+   one. */
+.o4dt-group-toggle { all: unset; cursor: pointer; display: block; width: 100%; }
+.o4dt-group-toggle:focus-visible { outline: 2px solid var( --o4dt-accent ); outline-offset: 2px; }
+
+/* --- inline editing (P01) -------------------------------------------------
+   Every rule here matches only elements table.js injects when the wrapper
+   carries a data-edit config; a table without one never renders a single
+   one of these nodes, so the shipped markup is untouched. */
+
+/* The injected actions column stays as narrow as its glyph. */
+.o4dt-edit-actions-head { width: 1%; white-space: nowrap; }
+.o4dt-edit-actions { text-align: center; }
+
+.o4dt-row-delete {
+	all: unset;
+	cursor: pointer;
+	color: #b91c1c;
+	font: inherit;
+	line-height: 1;
+	padding: 0.15em 0.4em;
+}
+.o4dt-row-delete:hover { background: #fee2e2; }
+.o4dt-row-delete:focus-visible { outline: 2px solid var( --o4dt-accent ); outline-offset: 2px; }
+/* The armed confirmation state: the explicit "Confirm delete" the second
+   click answers. Never a native confirm() -- this repo's pinned rule. */
+.o4dt-row-delete[data-armed] {
+	background: #fee2e2;
+	font-weight: 600;
+	padding: 0.15em 0.6em;
+}
+
+/* Writable cells are tab stops; the affordance is a dashed outline on
+   hover/focus so the editable set is discoverable without turning the
+   whole grid into input chrome. */
+.o4dt-table td[tabindex="0"]:hover,
+.o4dt-table td[tabindex="0"]:focus-visible {
+	outline: 1px dashed var( --o4dt-accent );
+	outline-offset: -2px;
+}
+
+.o4dt-edit-input {
+	font: inherit;
+	color: inherit;
+	max-width: 100%;
+	width: 100%;
+	box-sizing: border-box;
+	border: 1px solid var( --o4dt-accent );
+	padding: 0.15em 0.3em;
+	background: #fff;
+}
+.o4dt-edit-input:focus-visible { outline: 2px solid var( --o4dt-accent ); outline-offset: 1px; }
+
+.o4dt-edit-status { margin: 0.5rem 0 0; }
+
+/* The 409 conflict panel: one full-width row directly under the contested
+   one, distinct enough that "this did not save" is unmissable. */
+.o4dt-conflict td {
+	background: #fef3c7;
+	border: 1px solid #f59e0b;
+}
+.o4dt-conflict-title { margin: 0 0 0.35rem; font-weight: 600; }
+.o4dt-conflict-cell { margin: 0.15rem 0; }
+.o4dt-conflict-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.o4dt-conflict-actions button {
+	font: inherit;
+	cursor: pointer;
+	padding: 0.2em 0.7em;
+	border: 1px solid var( --o4dt-accent );
+	background: var( --o4dt-accent );
+	color: #fff;
+}
+.o4dt-conflict-actions .o4dt-conflict-cancel {
+	background: transparent;
+	color: inherit;
+}
+
+/* ---------------------------------------------------------------- *
+ * Spreadsheet editing mode (dt#17). The toggle lives in the controls
+   bar (styled by the shared button rules); these cover the grid bar,
+   the inputs the grid swaps in, and the per-cell dirty marker. The
+   wrapper only ever carries data-grid while the grid is open, so a
+   page whose visitor never toggles ships none of this visually. */
+.o4dt-grid-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0.5rem 0;
+}
+.o4dt-grid-bar button {
+	font: inherit;
+	cursor: pointer;
+	padding: 0.2em 0.7em;
+	border: 1px solid var( --o4dt-accent );
+	background: var( --o4dt-accent );
+	color: #fff;
+}
+.o4dt-grid-bar button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+.o4dt-grid-bar .o4dt-grid-discard,
+.o4dt-grid-bar .o4dt-grid-undo {
+	background: transparent;
+	color: inherit;
+}
+.o4dt-grid-count { margin: 0; }
+
+/* The grid's inputs: quiet until focused (a wall of borders is not a
+   table), and visibly marked on a dirty cell via the td[data-dirty]
+   attribute table.js maintains. */
+.o4dt-grid-input {
+	font: inherit;
+	color: inherit;
+	max-width: 100%;
+	width: 100%;
+	box-sizing: border-box;
+	border: 1px solid #d1d5db;
+	padding: 0.1em 0.25em;
+	background: #fff;
+}
+td[data-dirty] .o4dt-grid-input { border-color: var( --o4dt-accent ); }
+.o4dt-grid-input:focus-visible {
+	outline: 2px solid var( --o4dt-accent );
+	outline-offset: 1px;
+	border-color: var( --o4dt-accent );
+}
+
+/* The print / Save-as-PDF view (dt#20 remainder). The view itself is built
+   by table.js buildPrintView() as a direct child of <body> when the visitor
+   hits Print: two header lines stating the applied filters and the row
+   window, then a text-only copy of the current table view. On screen it is
+   never visible -- the browser's print preview is its only rendering -- and
+   body.o4dt-printing (set while the view is mounted) hides everything else
+   for the duration, so the printout carries the table, its two lines, and
+   nothing else on the page. */
+.o4dt-print-view { display: none; }
+
+@media print {
+	body.o4dt-printing > :not(.o4dt-print-view) {
+		display: none !important;
+	}
+
+	body.o4dt-printing .o4dt-print-view {
+		display: block;
+	}
+
+	.o4dt-print-view .o4dt-print-filters,
+	.o4dt-print-view .o4dt-print-rows {
+		margin: 0 0 0.35rem;
+	}
+
+	.o4dt-print-view caption {
+		text-align: left;
+		font-weight: 600;
+		margin-bottom: 0.5rem;
+	}
+
+	/* Page-break friendliness: the header row repeats on every printed
+	   page and a row is never split across a page boundary. */
+	.o4dt-print-view thead {
+		display: table-header-group;
+	}
+
+	.o4dt-print-view tr {
+		page-break-inside: avoid;
+		break-inside: avoid;
+	}
+}
+
+/* --- detail destinations (P08 remainder) ---------------------------------
+   The detail title template (Frontend\DetailTitle) renders as a real
+   subsection heading inside the drawer; the "both" destination's full-view
+   link and the modal dialog (assets/js/table.js builds the dialog shell
+   with createElement/textContent) complete the destination set. The modal
+   is appended to <body>, so its rules carry no .o4dt-wrap scope: it must
+   look right wherever the table's own CSS custom properties are absent
+   too. */
+
+.o4dt-child-title { font-size: 1em; font-weight: 700; margin: 0.35rem 0 0.15rem; }
+
+.o4dt-child-fullview { margin: 0.4rem 0 0; }
+
+.o4dt-modal {
+	align-items: center;
+	background: rgba( 0, 0, 0, 0.45 );
+	display: flex;
+	inset: 0;
+	justify-content: center;
+	padding: 1rem;
+	position: fixed;
+	z-index: 100000;
+}
+
+.o4dt-modal[hidden] { display: none; }
+
+.o4dt-modal-dialog {
+	background: #fff;
+	border-radius: 6px;
+	box-shadow: 0 10px 30px rgba( 0, 0, 0, 0.25 );
+	color: #1d2327;
+	margin: 0;
+	max-height: min( 85vh, 40rem );
+	max-width: 42rem;
+	overflow: auto;
+	padding: 1rem 1.25rem;
+	width: 100%;
+}
+
+.o4dt-modal-head { align-items: baseline; display: flex; gap: 0.75rem; justify-content: space-between; }
+
+.o4dt-modal-title { font-size: 1.05em; margin: 0 0 0.5rem; }
+
+.o4dt-modal-close {
+	appearance: none;
+	background: transparent;
+	border: 1px solid currentColor;
+	border-radius: 3px;
+	color: inherit;
+	cursor: pointer;
+	flex: 0 0 auto;
+	font: inherit;
+	line-height: 1;
+	padding: 0.2em 0.5em;
+}
+
+.o4dt-modal-close:focus-visible { outline: 2px solid #2271b1; outline-offset: 2px; }
+
+.o4dt-modal-body .o4dt-child-title { margin-block-start: 0; }
+
+/* The dedicated full-view page (?csv_tables_detail=...): its own minimal
+   document, styled by this same sheet -- the content column is centred and
+   capped, the heading reads as a page title, and nothing else on the page
+   competes with the row's detail. */
+.o4dt-detail-page { box-sizing: border-box; margin: 0 auto; max-width: 50rem; padding: 1.5rem 1rem; }
+
+.o4dt-detail-page-title { font-size: 1.4em; margin: 0 0 1rem; }
+
+.o4dt-detail-page-content .o4dt-child-section { margin-block-start: 0; }
+
+/* The detail BODY template (Frontend\DetailTemplate). The admin's markup is
+   structural tags plus a closed set of layout classes; these rules are the
+   whole vocabulary of that set. Plain block flow by default, so a template
+   that uses no class reads as ordinary text in the drawer. */
+.o4dt-detail-template { margin: 0.25rem 0 0.5rem; overflow-wrap: anywhere; }
+.o4dt-detail-template .o4dt-tpl-cols-2,
+.o4dt-detail-template .o4dt-tpl-cols-3 { display: grid; gap: 0.5rem 1.25rem; }
+.o4dt-detail-template .o4dt-tpl-cols-2 { grid-template-columns: repeat( 2, minmax( 0, 1fr ) ); }
+.o4dt-detail-template .o4dt-tpl-cols-3 { grid-template-columns: repeat( 3, minmax( 0, 1fr ) ); }
+.o4dt-detail-template .o4dt-tpl-card { border: 1px solid currentColor; border-radius: 4px; padding: 0.5rem 0.75rem; }
+.o4dt-detail-template .o4dt-tpl-lead { font-size: 1.15em; font-weight: 600; }
+.o4dt-detail-template .o4dt-tpl-muted { opacity: 0.75; }
+.o4dt-detail-template img { height: auto; max-width: 100%; }
+@media ( max-width: 30rem ) {
+	.o4dt-detail-template .o4dt-tpl-cols-2,
+	.o4dt-detail-template .o4dt-tpl-cols-3 { grid-template-columns: minmax( 0, 1fr ); }
+}
+
+/* Printing a row's detail (rich detail templates, remainders slice). Three
+   ways a visitor prints one, all CSS only -- no script decides what prints:
+
+   - the full-view page (?csv_tables_detail=...): the page IS the detail, so
+     it prints edge to edge, with no full-view link or editing controls;
+   - an OPEN modal: only the dialog prints -- the page behind it, the
+     backdrop and the close button do not -- and the dialog unclips so a
+     long detail runs over as many sheets as it needs. Never while the
+     table's own Print view (body.o4dt-printing, above) is mounted: that view
+     owns the printout then;
+   - an expanded inline drawer prints with the page, as the row it belongs
+     to; the disclosure buttons, which mean nothing on paper, do not.
+
+   Everywhere: layout grids, cards and lists keep their template layout but
+   are not split across a sheet, the "quiet" class prints in a solid grey
+   (opacity is unreliable on paper), and a URL column's link prints its
+   address after the text, since a reader of paper cannot follow it. */
+@media print {
+	.o4dt-detail-page { max-width: none; padding: 0; }
+
+	.o4dt-child-fullview,
+	.o4dt-child-toggle,
+	.o4dt-child-actions,
+	.o4dt-modal-close { display: none !important; }
+
+	body:not(.o4dt-printing):has( > .o4dt-modal:not([hidden]) ) > :not(.o4dt-modal) { display: none !important; }
+
+	.o4dt-modal:not([hidden]) {
+		background: none;
+		display: block;
+		padding: 0;
+		position: static;
+	}
+
+	.o4dt-modal-dialog {
+		border-radius: 0;
+		box-shadow: none;
+		max-height: none;
+		max-width: none;
+		overflow: visible;
+		padding: 0;
+	}
+
+	.o4dt-detail-template .o4dt-tpl-card,
+	.o4dt-detail-template p,
+	.o4dt-detail-template li,
+	.o4dt-detail-template tr,
+	.o4dt-child-table tr {
+		break-inside: avoid;
+		page-break-inside: avoid;
+	}
+
+	.o4dt-detail-template .o4dt-tpl-muted { color: #555; opacity: 1; }
+
+	.o4dt-detail-template a[href^="http"]::after {
+		content: " (" attr( href ) ")";
+		font-size: 0.85em;
+		overflow-wrap: anywhere;
+	}
+}
+
+/* The display-structure rows (the merged-cells slice). All four settings
+   are opt-in: a table that never configured a group, subtitle, footer or
+   merge column renders none of this markup, so these rules match nothing
+   until an admin acts. */
+.o4dt-table thead .o4dt-head-groups th {
+	background: transparent;
+	border-bottom: 1px solid var( --o4dt-border );
+	font-weight: 600;
+	text-align: center;
+	vertical-align: bottom;
+}
+
+.o4dt-table thead .o4dt-head-sub th {
+	border-bottom: 1px solid var( --o4dt-border );
+	font-weight: 400;
+	font-size: 0.85em;
+	opacity: 0.75;
+}
+
+.o4dt-table .o4dt-foot td {
+	border-top: 2px solid var( --o4dt-accent );
+	font-weight: 600;
+	text-align: right;
+	vertical-align: top;
+}
+
+.o4dt-table .o4dt-foot .o4dt-foot-label { text-align: left; }
+
+.o4dt-table .o4dt-foot .o4dt-foot-scope { font-weight: 400; font-size: 0.85em; opacity: 0.75; }
+
+/* A merged body cell reads as the run's shared value: the theme's row
+   separators would otherwise slice through it on every covered row. */
+.o4dt-table td[rowspan] { vertical-align: top; }
+.o4dt-wrap[data-preset="clean"] .o4dt-table td[rowspan],
+.o4dt-wrap[data-preset="minimal"] .o4dt-table td[rowspan] { border-bottom: 0; }

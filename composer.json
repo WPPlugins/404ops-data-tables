@@ -1,0 +1,91 @@
+{
+    "name": "404ops/data-tables",
+    "description": "Turn a CSV or Excel workbook into a fast, sortable, filterable table you can embed with a block or shortcode.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://gitlab.404ops.com/wp-plugins/ui-kit.git"
+        }
+    ],
+    "require": {
+        "php": ">=8.0",
+        "404ops/ui-kit": "^0.6.1",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-zip": "*",
+        "ext-xml": "*"
+    },
+    "require-dev": {
+        "squizlabs/php_codesniffer": "^3.9",
+        "wp-coding-standards/wpcs": "^3.4.1",
+        "phpcompatibility/phpcompatibility-wp": "^2.1",
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+        "phpstan/phpstan": "^2.1",
+        "szepeviktor/phpstan-wordpress": "^2.0",
+        "phpstan/extension-installer": "^1.3",
+        "phpunit/phpunit": "^9.6",
+        "yoast/phpunit-polyfills": "^2.0",
+        "brain/monkey": "^2.6",
+        "wp-phpunit/wp-phpunit": "7.1.1",
+        "php-stubs/wordpress-stubs": "^6.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Ops404DataTables\\": "src/"
+        },
+        "classmap": [
+            "vendor-prefixed/"
+        ]
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "phpstan/extension-installer": true
+        },
+        "platform": {
+            "php": "8.0"
+        },
+        "autoloader-suffix": "ops404_data_tables",
+        "platform-check": false
+    },
+    "scripts": {
+        "lint": "phpcs && phpcs --standard=phpcs.pro.xml.dist",
+        "lint:fix": "phpcbf",
+        "stan": "phpstan analyse --memory-limit=2G",
+        "test:unit": "phpunit --testsuite unit && bash tests/release-gates/test-updater-registration.sh",
+        "test:integration": "phpunit --bootstrap tests/bootstrap-integration.php --testsuite integration --exclude-group pro-addon",
+        "test:integration:pro": "OPS404_LOAD_PRO=1 phpunit --bootstrap tests/bootstrap-integration.php --testsuite integration --group pro-addon",
+        "test:ui-kit": "phpunit --bootstrap tests/bootstrap-unit.php --testsuite ui-kit",
+        "post-install-cmd": "@install-pro-vendor",
+        "post-update-cmd": "@install-pro-vendor",
+        "install-pro-vendor": "if [ -f pro/composer.json ]; then cd pro && composer install --no-interaction --no-progress; fi",
+        "prefix-namespaces": "bash bin/strauss.sh"
+    },
+    "extra": {
+        "ops404-build": {
+            "ship-root-files": [
+                "changelog.txt"
+            ]
+        },
+        "strauss": {
+            "target_directory": "vendor-prefixed",
+            "namespace_prefix": "Ops404\\DataTables\\Vendor\\",
+            "classmap_prefix": "Ops404_DataTables_Vendor_",
+            "constant_prefix": "OPS404_DATA_TABLES_VENDOR_",
+            "classmap_output": false,
+            "packages": [
+                "404ops/ui-kit"
+            ],
+            "exclude_from_copy": {
+                "file_patterns": [
+                    "~404ops/ui-kit/(?!src/|assets/|LICENSE$)~"
+                ]
+            },
+            "delete_vendor_packages": false,
+            "include_modified_date": false,
+            "include_author": false
+        }
+    }
+}

@@ -1,0 +1,122 @@
+{
+	"format": "404ops-data-tables.template",
+	"format_version": 1,
+	"generator": "404ops Data Tables",
+	"template": {
+		"name": "Product comparison",
+		"columns": [
+			{
+				"label": "Feature",
+				"type": "text",
+				"currency": "USD",
+				"visible": true,
+				"sortable": false,
+				"filterable": false,
+				"filter": "auto",
+				"priority": 1,
+				"width": "30%"
+			},
+			{
+				"label": "Basic",
+				"type": "text",
+				"currency": "USD",
+				"visible": true,
+				"sortable": false,
+				"filterable": false,
+				"filter": "auto",
+				"priority": 1,
+				"width": "",
+				"format": {
+					"align": "center"
+				},
+				"rules": [
+					{
+						"operator": "equals",
+						"value": "Yes",
+						"style": "good",
+						"bold": false
+					}
+				]
+			},
+			{
+				"label": "Pro",
+				"type": "text",
+				"currency": "USD",
+				"visible": true,
+				"sortable": false,
+				"filterable": false,
+				"filter": "auto",
+				"priority": 1,
+				"width": "",
+				"format": {
+					"align": "center"
+				},
+				"rules": [
+					{
+						"operator": "equals",
+						"value": "Yes",
+						"style": "good",
+						"bold": false
+					}
+				]
+			},
+			{
+				"label": "Enterprise",
+				"type": "text",
+				"currency": "USD",
+				"visible": true,
+				"sortable": false,
+				"filterable": false,
+				"filter": "auto",
+				"priority": 2,
+				"width": "",
+				"format": {
+					"align": "center"
+				},
+				"rules": [
+					{
+						"operator": "equals",
+						"value": "Yes",
+						"style": "good",
+						"bold": false
+					}
+				]
+			}
+		],
+		"settings": {
+			"preset": "bordered",
+			"accent": "",
+			"page_size": 0,
+			"responsive": "priority",
+			"global_search": false,
+			"fuzzy_search": false,
+			"filter_builder": false,
+			"exports": {
+				"csv": false,
+				"copy": false,
+				"print": true
+			},
+			"footer": {
+				"label": "",
+				"sums": false
+			},
+			"subheader": {
+				"1": "For individuals",
+				"2": "For growing teams",
+				"3": "For organisations"
+			},
+			"column_groups": [
+				{
+					"label": "Plans",
+					"columns": [
+						1,
+						2,
+						3
+					]
+				}
+			],
+			"merge_rows": null,
+			"group_by": null
+		}
+	}
+}

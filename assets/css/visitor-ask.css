@@ -1,0 +1,44 @@
+/* The visitor "Ask about this table" form (dt#29, Frontend\VisitorAskWidget). */
+.o4dt-ask {
+	margin: 0.75em 0 1.5em;
+	font-size: 0.95em;
+}
+
+.o4dt-ask summary {
+	cursor: pointer;
+	font-weight: 600;
+}
+
+.o4dt-ask__disclosure,
+.o4dt-ask__note {
+	opacity: 0.8;
+	font-size: 0.9em;
+}
+
+.o4dt-ask__form {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em;
+	align-items: center;
+}
+
+.o4dt-ask__form input[type="text"] {
+	flex: 1 1 18em;
+	min-width: 0;
+}
+
+.o4dt-ask__value {
+	font-size: 1.4em;
+}
+
+.o4dt-ask__table {
+	border-collapse: collapse;
+	margin: 0.5em 0;
+}
+
+.o4dt-ask__table th,
+.o4dt-ask__table td {
+	padding: 0.25em 0.75em 0.25em 0;
+	text-align: left;
+	vertical-align: top;
+}

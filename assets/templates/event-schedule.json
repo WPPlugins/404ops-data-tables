@@ -1,0 +1,101 @@
+{
+	"format": "404ops-data-tables.template",
+	"format_version": 1,
+	"generator": "404ops Data Tables",
+	"template": {
+		"name": "Event schedule",
+		"columns": [
+			{
+				"label": "Date",
+				"type": "date",
+				"currency": "USD",
+				"visible": true,
+				"sortable": true,
+				"filterable": true,
+				"filter": "auto",
+				"priority": 1,
+				"width": "120px",
+				"format": {
+					"date": "iso"
+				}
+			},
+			{
+				"label": "Time",
+				"type": "time",
+				"currency": "USD",
+				"visible": true,
+				"sortable": true,
+				"filterable": true,
+				"filter": "auto",
+				"priority": 1,
+				"width": "90px"
+			},
+			{
+				"label": "Session",
+				"type": "text",
+				"currency": "USD",
+				"visible": true,
+				"sortable": true,
+				"filterable": true,
+				"filter": "auto",
+				"priority": 1,
+				"width": ""
+			},
+			{
+				"label": "Speaker",
+				"type": "text",
+				"currency": "USD",
+				"visible": true,
+				"sortable": true,
+				"filterable": true,
+				"filter": "auto",
+				"priority": 2,
+				"width": ""
+			},
+			{
+				"label": "Room",
+				"type": "text",
+				"currency": "USD",
+				"visible": true,
+				"sortable": true,
+				"filterable": true,
+				"filter": "select",
+				"priority": 2,
+				"width": ""
+			},
+			{
+				"label": "Track",
+				"type": "text",
+				"currency": "USD",
+				"visible": true,
+				"sortable": true,
+				"filterable": true,
+				"filter": "select",
+				"priority": 3,
+				"width": ""
+			}
+		],
+		"settings": {
+			"preset": "minimal",
+			"accent": "",
+			"page_size": 100,
+			"responsive": "priority",
+			"global_search": true,
+			"fuzzy_search": false,
+			"filter_builder": true,
+			"exports": {
+				"csv": true,
+				"copy": false,
+				"print": true
+			},
+			"footer": {
+				"label": "",
+				"sums": false
+			},
+			"subheader": [],
+			"column_groups": [],
+			"merge_rows": 0,
+			"group_by": null
+		}
+	}
+}

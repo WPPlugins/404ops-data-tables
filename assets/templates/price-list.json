@@ -1,0 +1,112 @@
+{
+	"format": "404ops-data-tables.template",
+	"format_version": 1,
+	"generator": "404ops Data Tables",
+	"template": {
+		"name": "Price list",
+		"columns": [
+			{
+				"label": "Item",
+				"type": "text",
+				"currency": "USD",
+				"visible": true,
+				"sortable": true,
+				"filterable": true,
+				"filter": "auto",
+				"priority": 1,
+				"width": ""
+			},
+			{
+				"label": "Description",
+				"type": "text",
+				"currency": "USD",
+				"visible": true,
+				"sortable": false,
+				"filterable": false,
+				"filter": "auto",
+				"priority": 3,
+				"width": ""
+			},
+			{
+				"label": "Unit",
+				"type": "text",
+				"currency": "USD",
+				"visible": true,
+				"sortable": true,
+				"filterable": true,
+				"filter": "select",
+				"priority": 2,
+				"width": "90px"
+			},
+			{
+				"label": "Price",
+				"type": "currency",
+				"currency": "USD",
+				"visible": true,
+				"sortable": true,
+				"filterable": true,
+				"filter": "range",
+				"priority": 1,
+				"width": "120px",
+				"format": {
+					"decimals": "2",
+					"thousands": "comma",
+					"align": "right"
+				}
+			},
+			{
+				"label": "Availability",
+				"type": "text",
+				"currency": "USD",
+				"visible": true,
+				"sortable": true,
+				"filterable": true,
+				"filter": "select",
+				"priority": 2,
+				"width": "",
+				"rules": [
+					{
+						"operator": "equals",
+						"value": "In stock",
+						"style": "good",
+						"bold": false
+					},
+					{
+						"operator": "equals",
+						"value": "Limited",
+						"style": "warn",
+						"bold": false
+					},
+					{
+						"operator": "equals",
+						"value": "Sold out",
+						"style": "bad",
+						"bold": false
+					}
+				]
+			}
+		],
+		"settings": {
+			"preset": "striped",
+			"accent": "",
+			"page_size": 25,
+			"responsive": "priority",
+			"global_search": true,
+			"fuzzy_search": false,
+			"filter_builder": false,
+			"exports": {
+				"csv": true,
+				"copy": false,
+				"print": true
+			},
+			"footer": {
+				"label": "",
+				"sums": false
+			},
+			"subheader": [],
+			"column_groups": [],
+			"merge_rows": null,
+			"group_by": null
+		}
+	}
+}

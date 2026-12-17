@@ -1,0 +1,327 @@
+/*
+ * 404ops Data Tables -- admin screen styles.
+ * Loaded only on this plugin's own admin pages (see Admin\Menu::assets()).
+ * Layers on top of the shared 404ops-ui stylesheet; no CDN assets, no
+ * remote fonts, nothing that isn't shipped in this plugin's own directory.
+ *
+ * The column rules below used to be written against `.404ops-data-tables-list`,
+ * which never worked and could not have. A CSS class selector may not begin
+ * with a digit unless the digit is escaped, so `.404ops-data-tables-list` is
+ * not a valid selector: every browser discards the entire rule at parse time,
+ * silently, exactly as the spec tells it to. No element carried that class
+ * either, so even written validly it would have matched nothing. The class is
+ * now `ops404-dt-tables`, which starts with a letter, and
+ * `Admin\TablesListTable::get_table_classes()` actually emits it.
+ */
+
+.o4o-wrap .ops404-dt-tables .column-row_count {
+	width: 10%;
+}
+
+.o4o-wrap .ops404-dt-tables .column-source_type,
+.o4o-wrap .ops404-dt-tables .column-last_status {
+	width: 15%;
+}
+
+/* Table folders (dt#21): the bulk move's target field and the Folder column. */
+.o4o-wrap .ops404-dt-tables .column-folder {
+	width: 12%;
+}
+
+.o4o-wrap .ops404-dt-move-folder {
+	width: 12em;
+}
+
+.o4o-wrap .page-title-action {
+	margin-bottom: 1em;
+}
+
+/*
+ * The data grid's inline panels -- what replaced this editor's three
+ * window.prompt() calls and its window.confirm(). Markup in
+ * Admin\DataGridTab::panels(); behaviour in assets/js/editor.js.
+ *
+ * Deliberately NOT a modal. The kit ships no modal component, and the design
+ * language's position on the one flow that might have wanted one ("a
+ * multi-step flow is a persistent ledger, never a modal") points the same way:
+ * the panel opens in place, under the button that opened it, and the grid it
+ * is about to change stays visible behind it.
+ */
+
+.o4o-wrap .ops404-dt-panel {
+	display: flex;
+	gap: 14px;
+	max-width: 640px;
+	margin: 12px 0 18px;
+	padding: 16px 18px;
+	border: 1px solid var( --o4o-rule, #e6e8e7 );
+	border-radius: var( --o4o-radius, 3px );
+	background: var( --o4o-surface, #fff );
+}
+
+.o4o-wrap .ops404-dt-panel[hidden] {
+	display: none;
+}
+
+.o4o-wrap .ops404-dt-panel > .ops404-dt-panel__body {
+	flex: 1;
+}
+
+.o4o-wrap .ops404-dt-panel p {
+	margin: 0 0 12px;
+}
+
+.o4o-wrap .ops404-dt-panel p:last-child {
+	margin-bottom: 0;
+}
+
+.o4o-wrap .ops404-dt-panel label {
+	font-size: 13px;
+}
+
+/*
+ * The alarm rail, on white. The inverted `.o4o-danger` surface is spent on
+ * deleting a whole table (Admin\TablesListScreen) and must not be borrowed
+ * for a second screen, or it stops meaning anything on the first.
+ */
+.o4o-wrap .ops404-dt-panel--alarm {
+	border-color: var( --o4o-rule-strong, #d3d7d5 );
+	padding-left: 0;
+}
+
+.o4o-wrap .ops404-dt-panel--alarm .o4o-rail {
+	min-height: auto;
+}
+
+/*
+ * The table editor's pagination bar (Admin\DataGridTab::pagination()).
+ *
+ * Rendered above and below the grid. Before it existed, `render()` read
+ * `?paged` and offset by PAGE_SIZE but nothing on the page could change it,
+ * so rows 51 and up were unreachable from the editor.
+ */
+
+.o4o-wrap .ops404-dt-pagination {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px 18px;
+	align-items: center;
+	justify-content: space-between;
+	margin: 10px 0;
+	font-size: 13px;
+	color: var( --o4o-muted, #6a7276 );
+}
+
+.o4o-wrap .ops404-dt-pagination__nav {
+	display: inline-flex;
+	gap: 8px;
+	align-items: center;
+}
+
+.o4o-wrap .ops404-dt-pagination__step {
+	min-width: 2.2em;
+	text-align: center;
+}
+
+/*
+ * A step with nowhere to go is a <span>, not a link, so it needs the dead
+ * look the browser gives a disabled control without also being focusable.
+ */
+.o4o-wrap .ops404-dt-pagination__step[aria-disabled="true"] {
+	opacity: 0.45;
+	cursor: default;
+	pointer-events: none;
+}
+
+/*
+ * The Columns tab's reorder cell.
+ *
+ * The drag handle is decorative (`aria-hidden`) and the two arrows are the
+ * real control -- see `Admin\ColumnsTab::reorder_cell()` for why the keyboard
+ * affordance is the primary one rather than the fallback. `cursor: grab` is on
+ * the handle alone: making the whole row grabbable would fight text selection
+ * in the column-name field sitting right next to it.
+ */
+.o4o-wrap .ops404-dt-reorder {
+	white-space: nowrap;
+	width: 1%;
+}
+
+.o4o-wrap .ops404-dt-drag {
+	cursor: grab;
+	color: var( --o4o-rule-strong, #c9cdcb );
+	padding-right: 4px;
+}
+
+.o4o-wrap .ops404-dt-move {
+	color: var( --o4o-muted, #6a7276 );
+	text-decoration: none;
+	padding: 0 2px;
+}
+
+.o4o-wrap .ops404-dt-move:hover,
+.o4o-wrap .ops404-dt-move:focus {
+	color: var( --o4o-ink, #1a1d1f );
+}
+
+/*
+ * A visible focus ring, not the browser's default outline suppressed by
+ * .button-link. A keyboard user reordering columns has to be able to see
+ * which row they are on, and this is the control that moves under them.
+ */
+.o4o-wrap .ops404-dt-move:focus-visible {
+	outline: 2px solid var( --o4o-ink, #1a1d1f );
+	outline-offset: 1px;
+}
+/* The administrator query preview keeps controls usable on narrow screens. */
+.ops404-query { margin-block: 1.5rem; }
+.ops404-query-toolbar, .ops404-query-filter, .ops404-query-pager { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin-block: 1rem; }
+.ops404-query-filter input { min-width: 10rem; max-width: 100%; }
+.ops404-query-results { overflow-x: auto; margin-block: 1rem; }
+.ops404-query-results caption { text-align: left; font-weight: 600; padding-block: .75rem; }
+.ops404-query-results td { overflow-wrap: anywhere; }
+.ops404-query [data-query-error] { border-left: 4px solid #b32d2e; padding: .75rem; background: #fff; }
+
+/* Native JSON source mapping and its bounded preview. */
+.ops404-json-source { margin-top: 2rem; }
+/* Core button display rules must not override a JSON control’s hidden state. */
+.ops404-json-source [hidden] { display: none !important; }
+.ops404-json-scroll { max-width: 100%; max-height: 28rem; overflow: auto; }
+.ops404-json-scroll th { white-space: nowrap; }
+.ops404-json-scroll td { overflow-wrap: anywhere; }
+.ops404-json-scroll input[type="text"] { width: 100%; min-width: 9rem; }
+.ops404-json-source [data-json-status] { font-weight: 600; }
+.ops404-json-source [data-json-inspection] { max-height: 18rem; overflow: auto; }
+
+/*
+ * The per-cell style menu (P01 per-cell slice), the data grid's authoring
+ * surface for hand-painted cells. editor.js positions it at the pointer and
+ * reveals it; the palette swatches reuse the FRONT END's own o4dt-cf-* cell
+ * colours so the menu shows exactly the paint the preset will put on the
+ * cell -- one palette, two surfaces, no second source of colour truth.
+ */
+.o4o-wrap .ops404-dt-cellmenu {
+	position: fixed;
+	z-index: 1000;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 150px;
+	margin: 0;
+	padding: 6px;
+	border: 1px solid var( --o4o-rule-strong, #d3d7d5 );
+	border-radius: var( --o4o-radius, 3px );
+	background: var( --o4o-surface, #fff );
+	box-shadow: 0 2px 8px rgba( 0, 0, 0, 0.12 );
+}
+
+.o4o-wrap .ops404-dt-cellmenu[hidden] {
+	display: none;
+}
+
+.o4o-wrap .ops404-dt-cellmenu__item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	border: 0;
+	padding: 4px 8px;
+	text-align: left;
+	background: transparent;
+}
+
+.o4o-wrap .ops404-dt-cellmenu__item:hover,
+.o4o-wrap .ops404-dt-cellmenu__item:focus {
+	background: var( --o4o-surface-sunken, #f4f5f4 );
+}
+
+.o4o-wrap .ops404-dt-cellmenu__swatch {
+	flex: none;
+	width: 14px;
+	height: 14px;
+	border: 1px solid var( --o4o-rule-strong, #d3d7d5 );
+	border-radius: 2px;
+}
+
+/* The swatches ARE the conditional-formatting palette, verbatim. */
+.o4o-wrap .ops404-dt-cellmenu__swatch.o4dt-cf-good      { background: #ecfdf5; }
+.o4o-wrap .ops404-dt-cellmenu__swatch.o4dt-cf-warn      { background: #fffbeb; }
+.o4o-wrap .ops404-dt-cellmenu__swatch.o4dt-cf-bad       { background: #fef2f2; }
+.o4o-wrap .ops404-dt-cellmenu__swatch.o4dt-cf-highlight { background: #fef9c3; }
+
+/* Table joins (dt#19 P03 first slice): the condition badge beside a join's Source label. Text carries the meaning; colour only reinforces it. */
+.o4o-wrap .o4dt-join-badge {
+	display: inline-block;
+	margin-left: 6px;
+	border: 1px solid var( --o4o-rule-strong, #d3d7d5 );
+	border-radius: 10px;
+	padding: 1px 8px;
+	font-size: 12px;
+	line-height: 1.6;
+}
+
+.o4o-wrap .o4dt-join-stale {
+	border-color: #b58105;
+	background: #fffbeb;
+	color: #6b4e00;
+}
+
+.o4o-wrap .o4dt-join-dark {
+	border-color: #b32d2e;
+	background: #fef2f2;
+	color: #8a1f1f;
+}
+
+.o4o-wrap .o4dt-join-note {
+	max-width: 46em;
+}
+
+/* The visual query builder (dt#19 P03 second slice). Badges carry their
+   meaning in text ("personal data", "secret — locked"); colour only
+   reinforces it. */
+.o4o-wrap .o4dt-qb-section { border: 1px solid #c3c4c7; border-radius: 4px; margin: 0 0 1rem; max-width: 64rem; padding: 0.5rem 1rem 0.75rem; }
+.o4o-wrap .o4dt-qb-section legend { font-weight: 600; padding: 0 0.25rem; }
+.o4o-wrap .o4dt-qb-join,
+.o4o-wrap .o4dt-qb-condition,
+.o4o-wrap .o4dt-qb-sort { align-items: center; display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.5rem; }
+.o4o-wrap .o4dt-qb-group { border-left: 3px solid #c3c4c7; margin: 0 0 0.75rem; padding: 0.25rem 0 0.25rem 0.75rem; }
+.o4o-wrap .o4dt-qb-columns { margin: 0 0 0.75rem; }
+.o4o-wrap .o4dt-qb-column { display: inline-block; margin: 0 1rem 0.25rem 0; }
+.o4o-wrap .o4dt-qb-badge { border: 1px solid #c3c4c7; border-radius: 10px; font-size: 11px; padding: 0 6px; }
+.o4o-wrap .o4dt-qb-personal { background: #fffbeb; border-color: #b58105; color: #6b4e00; }
+.o4o-wrap .o4dt-qb-secret { background: #f6f7f7; color: #50575e; }
+.o4o-wrap .o4dt-qb-warning,
+.o4o-wrap .o4dt-qb-error { color: #b32d2e; font-weight: 600; flex-basis: 100%; }
+.o4o-wrap .o4dt-qb-error[hidden] { display: none; }
+.o4o-wrap .o4dt-qb-results { max-width: 100%; overflow: auto; }
+.o4o-wrap .o4dt-qb-sql { background: #f6f7f7; max-width: 64rem; overflow: auto; padding: 0.5rem; white-space: pre-wrap; }
+
+/* The detail-template editor (Display tab): chips, the placeholder flag and
+   the preview pane. The preview renders the visitor's markup, so its
+   template classes are styled by the front-end sheet, which the Display tab
+   loads for exactly that (Admin\Menu; the pane is an .o4dt-wrap scope);
+   here the pane only needs a frame. */
+.o4o-wrap .o4dt-tpl-chips .button { margin: 0 0.25rem 0.25rem 0; }
+.o4o-wrap .o4dt-tpl-invalid { color: #b32d2e; font-weight: 600; }
+.o4o-wrap .o4dt-tpl-invalid[hidden] { display: none; }
+.o4o-wrap .o4dt-tpl-preview { background: #fff; border: 1px solid #c3c4c7; border-radius: 3px; margin: 0.5rem 0 1rem; max-width: 52rem; min-height: 3rem; overflow: auto; padding: 0.75rem 1rem; }
+/* The remainders slice: extra inserts, the variant slots and the builder. */
+.o4o-wrap .o4dt-tpl-tokens .button { margin: 0 0.25rem 0.25rem 0; }
+.o4o-wrap .o4dt-tpl-variants,
+.o4o-wrap .o4dt-tpl-builder { margin: 0.75rem 0; max-width: 52rem; }
+.o4o-wrap .o4dt-tpl-variants summary,
+.o4o-wrap .o4dt-tpl-builder summary { cursor: pointer; font-weight: 600; }
+.o4o-wrap .o4dt-tpl-variant { border: 1px solid #dcdcde; border-radius: 3px; margin: 0.5rem 0; padding: 0.25rem 0.75rem 0.5rem; }
+.o4o-wrap .o4dt-tpl-builder-fields li { margin: 0.25rem 0; }
+.o4o-wrap .o4dt-tpl-builder-fields label { margin-right: 0.5rem; }
+.o4o-wrap .o4dt-tpl-applied { font-style: italic; margin-top: 0; }
+
+/* Table templates list (dt#17 slice 2): the per-row Export is a POST button
+   in its own form, sat inline beside the row's links. */
+.o4o-wrap .o4dt-inline-form { display: inline; margin: 0; }
+
+/* Merged cells in the data grid (dt#29): the grid always shows the flat
+   table, so a merge is marked, not drawn -- an inset rule on every cell the
+   merge takes, and the covered cells dimmed. */
+.o4o-wrap .ops404-dt-grid td.ops404-dt-merged { box-shadow: inset 3px 0 0 #2271b1; }
+.o4o-wrap .ops404-dt-grid td.ops404-dt-merged[data-merge="covered"] { background: #f6f7f7; color: #646970; }
